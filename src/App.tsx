@@ -1,12 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { 
   Users, 
   Lightbulb, 
   Target, 
   Calendar, 
   LayoutDashboard, 
-  Edit3, 
-  Save, 
   ChevronRight,
   Briefcase,
   GraduationCap,
@@ -61,16 +59,7 @@ const milestones: Milestone[] = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [isEditing, setIsEditing] = useState(false);
-  const [data, setData] = useState<AppData>(() => {
-    const savedData = localStorage.getItem('nexia_data');
-    return savedData ? JSON.parse(savedData) : defaultData;
-  });
-
-  // Persistencia local
-  useEffect(() => {
-    localStorage.setItem('nexia_data', JSON.stringify(data));
-  }, [data]);
+  const [data] = useState<AppData>(defaultData);
 
   // Helper para automatizar el hito actual/próximo
   const getCurrentOrNextMilestone = (): CurrentMilestone => {
@@ -89,56 +78,6 @@ export default function App() {
 
   const currentMilestone = getCurrentOrNextMilestone();
 
-  // Guardar cambios localmente
-  const toggleEdit = () => {
-    setIsEditing(!isEditing);
-  };
-
-  // Helper para manejar cambios en los inputs
-  const handleChange = (section: keyof AppData, field: string, value: string) => {
-    setData(prev => ({
-      ...prev,
-      [section]: {
-        ...prev[section],
-        [field]: value
-      }
-    }));
-  };
-
-  // Componente reutilizable para campos editables
-  const EditableField = ({ 
-    section, 
-    field, 
-    isTextArea = false, 
-    className = "" 
-  }: { 
-    section: keyof AppData; 
-    field: string; 
-    isTextArea?: boolean; 
-    className?: string; 
-  }) => {
-    // @ts-ignore - indexing with string field
-    const value = data[section][field];
-    if (isEditing) {
-      return isTextArea ? (
-        <textarea 
-          className={`w-full p-3 border-2 border-teal-500 rounded-lg bg-teal-50 outline-none focus:ring-2 focus:ring-teal-200 transition-all resize-none ${className}`}
-          rows={4}
-          value={value}
-          onChange={(e) => handleChange(section, field, e.target.value)}
-        />
-      ) : (
-        <input 
-          type="text"
-          className={`w-full p-2 border-2 border-teal-500 rounded-lg bg-teal-50 outline-none focus:ring-2 focus:ring-teal-200 transition-all ${className}`}
-          value={value}
-          onChange={(e) => handleChange(section, field, e.target.value)}
-        />
-      );
-    }
-    return isTextArea ? <div className={className}>{value}</div> : <span className={className}>{value}</span>;
-  };
-
   // Vistas de las Pestañas
   const renderContent = () => {
     switch (activeTab) {
@@ -151,12 +90,8 @@ export default function App() {
               </div>
               <div className="relative z-10">
                 <h2 className="text-teal-100 font-semibold tracking-wider uppercase text-sm mb-2">Proyecto Hackathon 2026</h2>
-                <h1 className="text-5xl font-bold mb-4">
-                  <EditableField section="project" field="name" className={isEditing ? "text-slate-800" : ""} />
-                </h1>
-                <p className="text-xl text-teal-50 max-w-2xl">
-                  <EditableField section="project" field="tagline" className={isEditing ? "text-slate-800 text-base" : ""} />
-                </p>
+                <h1 className="text-5xl font-bold mb-4">{data.project.name}</h1>
+                <p className="text-xl text-teal-50 max-w-2xl">{data.project.tagline}</p>
               </div>
             </div>
 
@@ -241,23 +176,23 @@ export default function App() {
                 <div className="flex flex-col border border-slate-200 rounded-lg overflow-hidden">
                   <div className="flex border-b border-slate-200 bg-white">
                     <div className="w-1/3 p-4 flex items-center border-r border-slate-200"><span className="font-bold text-xs md:text-sm text-[#0f2c4a]">Contexto/sector</span></div>
-                    <div className="w-2/3 p-4 flex items-center"><EditableField section="reto" field="contexto" isTextArea className="text-xs md:text-sm text-slate-700 w-full" /></div>
+                    <div className="w-2/3 p-4 flex items-center text-xs md:text-sm text-slate-700">{data.reto.contexto}</div>
                   </div>
                   <div className="flex border-b border-slate-200 bg-slate-50">
                     <div className="w-1/3 p-4 flex items-center border-r border-slate-200"><span className="font-bold text-xs md:text-sm text-[#0f2c4a]">Problema o tensión</span></div>
-                    <div className="w-2/3 p-4 flex items-center"><EditableField section="reto" field="problema" isTextArea className="text-xs md:text-sm text-slate-700 w-full" /></div>
+                    <div className="w-2/3 p-4 flex items-center text-xs md:text-sm text-slate-700">{data.reto.problema}</div>
                   </div>
                   <div className="flex border-b border-slate-200 bg-white">
                     <div className="w-1/3 p-4 flex items-center border-r border-slate-200"><span className="font-bold text-xs md:text-sm text-[#0f2c4a]">Usuario o afectado</span></div>
-                    <div className="w-2/3 p-4 flex items-center"><EditableField section="reto" field="usuario" isTextArea className="text-xs md:text-sm text-slate-700 w-full" /></div>
+                    <div className="w-2/3 p-4 flex items-center text-xs md:text-sm text-slate-700">{data.reto.usuario}</div>
                   </div>
                   <div className="flex border-b border-teal-100 bg-teal-50/50">
                     <div className="w-1/3 p-4 flex items-center border-r border-teal-100"><span className="font-bold text-xs md:text-sm text-[#008796]">Solución sugerida</span></div>
-                    <div className="w-2/3 p-4 flex items-center"><EditableField section="reto" field="solucion" isTextArea className="text-xs md:text-sm text-slate-800 font-medium w-full" /></div>
+                    <div className="w-2/3 p-4 flex items-center text-xs md:text-sm text-slate-800 font-medium">{data.reto.solucion}</div>
                   </div>
                   <div className="flex bg-white">
                     <div className="w-1/3 p-4 flex items-center border-r border-slate-200"><span className="font-bold text-xs md:text-sm text-[#0f2c4a]">Restricciones o criterios</span></div>
-                    <div className="w-2/3 p-4 flex items-center"><EditableField section="reto" field="restricciones" isTextArea className="text-xs md:text-sm text-slate-700 w-full" /></div>
+                    <div className="w-2/3 p-4 flex items-center text-xs md:text-sm text-slate-700">{data.reto.restricciones}</div>
                   </div>
                 </div>
               </div>
@@ -268,15 +203,15 @@ export default function App() {
               <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200 bg-slate-50">
                 <div className="p-6">
                   <h4 className="text-sm font-bold text-[#0f2c4a] mb-3 flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-red-500"></div> El Problema</h4>
-                  <EditableField section="analisis" field="problemaTexto" isTextArea className="text-slate-600 text-sm italic w-full leading-relaxed" />
+                  <p className="text-slate-600 text-sm italic leading-relaxed">{data.analisis.problemaTexto}</p>
                 </div>
                 <div className="p-6">
                   <h4 className="text-sm font-bold text-[#0f2c4a] mb-3 flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-yellow-500"></div> La Necesidad</h4>
-                  <EditableField section="analisis" field="necesidadTexto" isTextArea className="text-slate-600 text-sm italic w-full leading-relaxed" />
+                  <p className="text-slate-600 text-sm italic leading-relaxed">{data.analisis.necesidadTexto}</p>
                 </div>
                 <div className="p-6">
                   <h4 className="text-sm font-bold text-[#0f2c4a] mb-3 flex items-center gap-2"><div className="w-2 h-2 rounded-full bg-green-500"></div> La Oportunidad</h4>
-                  <EditableField section="analisis" field="oportunidadTexto" isTextArea className="text-slate-600 text-sm italic w-full leading-relaxed" />
+                  <p className="text-slate-600 text-sm italic leading-relaxed">{data.analisis.oportunidadTexto}</p>
                 </div>
               </div>
             </div>
@@ -291,21 +226,21 @@ export default function App() {
             
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200">
               <h3 className="text-xl font-bold text-[#008796] mb-4">Concepto Principal</h3>
-              <EditableField section="solucion" field="concepto" isTextArea className="text-slate-700 leading-relaxed text-lg" />
+              <p className="text-slate-700 leading-relaxed text-lg">{data.solucion.concepto}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
               <div className="bg-[#eefafb] p-6 rounded-2xl border border-[#d5eff1]">
                 <h4 className="font-bold text-[#006b77] mb-3">Visibilidad y Confianza (B2C)</h4>
-                <EditableField section="solucion" field="caracteristica1" isTextArea className="text-slate-700 text-sm leading-relaxed" />
+                <p className="text-slate-700 text-sm leading-relaxed">{data.solucion.caracteristica1}</p>
               </div>
               <div className="bg-[#eefafb] p-6 rounded-2xl border border-[#d5eff1]">
                 <h4 className="font-bold text-[#006b77] mb-3">Enlazamiento (B2B)</h4>
-                <EditableField section="solucion" field="caracteristica2" isTextArea className="text-slate-700 text-sm leading-relaxed" />
+                <p className="text-slate-700 text-sm leading-relaxed">{data.solucion.caracteristica2}</p>
               </div>
               <div className="bg-[#eefafb] p-6 rounded-2xl border border-[#d5eff1]">
                 <h4 className="font-bold text-[#006b77] mb-3">Fomento a Formalización</h4>
-                <EditableField section="solucion" field="caracteristica3" isTextArea className="text-slate-700 text-sm leading-relaxed" />
+                <p className="text-slate-700 text-sm leading-relaxed">{data.solucion.caracteristica3}</p>
               </div>
             </div>
           </div>
@@ -499,33 +434,11 @@ export default function App() {
           <h1 className="text-xl font-bold text-slate-800 capitalize">
             {activeTab.replace('solucion', 'Propuesta Nexia').replace('hackathon', 'Información Hackathon')}
           </h1>
-          
-          <button 
-            onClick={toggleEdit}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-sm transition-all ${
-              isEditing 
-                ? 'bg-green-500 text-white shadow-lg shadow-green-200 hover:bg-green-600' 
-                : 'bg-white border-2 border-slate-200 text-slate-600 hover:border-[#008796] hover:text-[#008796]'
-            }`}
-          >
-            {isEditing ? (
-              <><Save size={18} /> Guardar Cambios</>
-            ) : (
-              <><Edit3 size={18} /> Modo Edición</>
-            )}
-          </button>
         </header>
 
         {/* SCROLLABLE AREA */}
         <div className="flex-1 overflow-y-auto p-8">
           <div className="max-w-5xl mx-auto">
-            {isEditing && (
-              <div className="mb-6 p-4 bg-teal-50 border border-teal-200 rounded-xl text-teal-800 text-sm flex items-center gap-3 animate-pulse">
-                <Edit3 size={20} className="text-teal-600" />
-                <strong>Modo edición activado:</strong> Haz clic en los textos del Resumen, Reto y Solución para modificarlos.
-              </div>
-            )}
-            
             {renderContent()}
           </div>
         </div>
